@@ -1,0 +1,70 @@
+// serverDZ.cfg — DayZ Dedicated Server Configuration
+// Copy to serverDZ.cfg and customise before starting the server.
+// Reference: https://community.bistudio.com/wiki/DayZ:Server_Configuration
+
+// ── Identity ─────────────────────────────────────────────────────────────────
+hostname = "My DayZ Server";          // Server name shown in browser
+password = "";                         // Join password (empty = public server)
+passwordAdmin = "changeme_admin";      // Remote admin password — CHANGE THIS
+
+// ── Slots & Build ────────────────────────────────────────────────────────────
+maxPlayers = 60;                       // 1–100; more than 60 requires good hardware
+verifySignatures = 2;                  // 0=off, 1=check, 2=enforce; use 2 in production
+forceSameBuild = 1;                    // 1=kick clients on different game version
+
+// ── Voice ────────────────────────────────────────────────────────────────────
+disableVoN = 0;                        // 0=VOIP on, 1=VOIP off
+vonCodecQuality = 20;                  // 1–30; higher = better quality + more bandwidth
+
+// ── Gameplay ─────────────────────────────────────────────────────────────────
+disable3rdPerson = 0;                  // 0=3rd person allowed, 1=first person only
+disableCrosshair = 0;                  // 0=crosshair on, 1=crosshair off (hardcore)
+disableBaseDamage = 0;                 // 0=structure damage on, 1=indestructible bases
+disableContainerDamage = 0;           // 0=container damage on, 1=off
+
+// ── Time ─────────────────────────────────────────────────────────────────────
+serverTime = "SystemTime";             // Use host system time, or "YYYY/MM/DD/HH/MM"
+serverTimeAcceleration = 0;           // 0=real time; positive=faster days
+serverNightTimeAcceleration = 1;      // Separate multiplier for night hours
+persistentTimeStamp = 1;              // 1=preserve time across restarts
+
+// ── Lighting ─────────────────────────────────────────────────────────────────
+lightingConfig = 0;                    // 0=DayZ default nights, 1=slightly brighter
+
+// ── Simulation ───────────────────────────────────────────────────────────────
+defaultVisibility = 1375;             // Server-side render distance (metres)
+defaultObjectViewDistance = 1375;     // Object view distance (metres)
+
+// ── Logging ──────────────────────────────────────────────────────────────────
+logAverageFps = 1;                     // Log average FPS to profile/RPT file
+logFile = "server.log";               // Additional log file name (in profile dir)
+
+// ── Respawn ──────────────────────────────────────────────────────────────────
+respawnTime = 5;                       // Seconds between death and respawn menu
+
+// ── RCON ─────────────────────────────────────────────────────────────────────
+// BattlEye RCON is configured in battleye/BEServer.cfg, not here.
+// rconPassword = "changeme_rcon";    // If using built-in RCON (not BattlEye)
+// rconPort = 2310;
+
+// ── Mission ──────────────────────────────────────────────────────────────────
+// The mission template controls which map is loaded.
+// Built-in maps:
+//   dayzOffline.chernarusplus  — Chernarus (default, ~225 km²)
+//   dayzOffline.enoch          — Livonia (DLC required)
+// Modded maps require the map mod to be loaded via -mod= flag.
+
+class Missions
+{
+    class DayZ
+    {
+        template = "dayzOffline.chernarusplus";
+    };
+};
+
+// ── Advanced (uncomment to override defaults) ─────────────────────────────────
+// loginQueueMaxPlayers = 500;        // Max players in login queue
+// loginQueueConcurrentPlayers = 5;   // Players processed per tick from queue
+// instanceId = 1;                    // Server instance ID (for multiple servers)
+// storeHouseStateDisabled = false;   // false=persist houses, true=reset on restart
+// storageAutoFix = 1;                // Auto-fix corrupted player storage files
