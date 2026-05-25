@@ -1,0 +1,74 @@
+services:
+  dayz:
+    build: .
+    image: dayz-server:latest
+    container_name: dayz-server
+    restart: unless-stopped
+    # Raise file descriptor limit for production
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+
+    environment:
+      # Game port (UDP; query/BE ports are game port +1/+2/+3, opened automatically)
+      # Set PORT and the four GAME_PORT_* vars consistently (Docker doesn't do math).
+      PORT: "${GAME_PORT_0:-2302}"
+      # CPU threads for the server worker pool (default: host nproc)
+      CPU_COUNT: "${CPU_COUNT:-4}"
+      # Set to 1 to skip SteamCMD update on container start (faster restart)
+      SKIP_UPDATE: "${SKIP_UPDATE:-0}"
+      # Semicolon-separated list of mods to load: @CF;@CodeLock
+      MOD_LIST: "${MOD_LIST:-}"
+      # Server-side-only mods (not required on client)
+      SERVER_MOD_LIST: "${SERVER_MOD_LIST:-}"
+      # Steam credentials — required only for Workshop mod downloads
+      STEAM_USERNAME: "${STEAM_USERNAME:-}"
+      STEAM_PASSWORD: "${STEAM_PASSWORD:-}"
+      # Space-separated Workshop mod IDs to download (update.sh --mods)
+      MOD_IDS: "${MOD_IDS:-}"
+      # Space-separated mod folder names matching MOD_IDS order: "@CF @CodeLock"
+      MOD_NAMES: "${MOD_NAMES:-}"
+      # BattlEye RCON
+      RCON_PASSWORD: "${RCON_PASSWORD:-changeme}"
+      RCON_PORT: "${RCON_PORT:-2310}"
+
+    ports:
+      # Game port (set PORT env var; default 2302)
+      # Ports PORT through PORT+3 must ALL be forwarded — Docker Compose doesn't
+      # support arithmetic, so set GAME_PORT_0/1/2/3 explicitly if using non-default.
+      - "${GAME_PORT_0:-2302}:${GAME_PORT_0:-2302}/udp"   # game
+      - "${GAME_PORT_1:-2303}:${GAME_PORT_1:-2303}/udp"   # Steam query
+      - "${GAME_PORT_2:-2304}:${GAME_PORT_2:-2304}/udp"
+      - "${GAME_PORT_3:-2305}:${GAME_PORT_3:-2305}/udp"   # BattlEye
+      # Steam master/VAC
+      - "8766:8766/udp"
+      - "27016:27016/udp"
+      # RCON (only expose externally if needed — keep behind firewall normally)
+      - "127.0.0.1:${RCON_PORT:-2310}:${RCON_PORT:-2310}/tcp"
+
+    volumes:
+      # Server binary install — persist to avoid re-downloading ~2GB on every start
+      - dayz-server:/home/steam/dayz
+      # Player data, logs, server profile — must survive container restarts
+      - dayz-profile:/home/steam/profile
+      # Workshop mods and symlinks
+      - dayz-mods:/home/steam/mods
+      # BattlEye runtime and ban data
+      - dayz-battleye:/home/steam/battleye
+      # SteamCMD download cache — dramatically speeds up mod updates
+      - dayz-steamcache:/home/steam/.steam
+      # Server config — bind-mount your customised file here
+      - ./serverDZ.cfg:/home/steam/serverDZ.cfg:ro
+
+volumes:
+  dayz-server:
+    driver: local
+  dayz-profile:
+    driver: local
+  dayz-mods:
+    driver: local
+  dayz-battleye:
+    driver: local
+  dayz-steamcache:
+    driver: local
